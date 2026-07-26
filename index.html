@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes pensées</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="clouds"><span></span><span></span><span></span></div>
+
+  <div class="wrap">
+    <header class="top">
+      <h1>Mes pensées</h1>
+      <p class="tagline">Dépose une pensée, regarde-la depuis un peu plus loin.</p>
+      <p class="counter" id="counterLine"></p>
+    </header>
+
+    <div class="composer">
+      <textarea id="thoughtInput" placeholder="Qu'est-ce qui te traverse l'esprit ?" aria-label="Écrire une pensée"></textarea>
+      <div class="composer-foot">
+        <span class="hint">⌘/Ctrl + Entrée pour déposer. Tout est analysé ici, dans ton navigateur — rien n'est envoyé nulle part.</span>
+        <button class="btn btn-primary" id="submitBtn" disabled>Déposer sur le tableau</button>
+      </div>
+    </div>
+
+    <div class="board">
+      <section class="column" data-col="relache">
+        <div class="column-head">
+          <div>
+            <span class="column-title">Relâche</span>
+            <span class="column-sub">l'idée, c'est d'avoir pris du recul</span>
+          </div>
+          <span class="column-count" id="countRelache">0</span>
+        </div>
+        <div class="card-list" id="listRelache" data-col="relache"></div>
+      </section>
+
+      <section class="column" data-col="action">
+        <div class="column-head">
+          <div>
+            <span class="column-title">Action</span>
+            <span class="column-sub">une étape concrète, pas une nouvelle inquiétude</span>
+          </div>
+          <span class="column-count" id="countAction">0</span>
+        </div>
+        <div class="card-list" id="listAction" data-col="action"></div>
+      </section>
+    </div>
+
+    <footer class="app-foot">
+      <button id="clearAllBtn">Vider le tableau</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toastMsg">Pensée supprimée.</span>
+    <button id="undoBtn">Annuler</button>
+    <div class="toast-bar" id="toastBar"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
