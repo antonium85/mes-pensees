@@ -11,15 +11,24 @@
 
   <div class="wrap">
     <header class="top">
-      <h1>Mes pensées</h1>
-      <p class="tagline">Dépose une pensée, regarde-la depuis un peu plus loin.</p>
+      <div class="top-row">
+        <div>
+          <h1>Mes pensées</h1>
+          <p class="tagline">Dépose une pensée, regarde-la depuis un peu plus loin.</p>
+        </div>
+        <button class="icon-btn ai-settings-btn" id="aiSettingsBtn" title="Réglages IA" aria-label="Réglages IA">⚙︎</button>
+      </div>
       <p class="counter" id="counterLine"></p>
     </header>
 
     <div class="composer">
       <textarea id="thoughtInput" placeholder="Qu'est-ce qui te traverse l'esprit ?" aria-label="Écrire une pensée"></textarea>
       <div class="composer-foot">
-        <span class="hint">⌘/Ctrl + Entrée pour déposer. Tout est analysé ici, dans ton navigateur — rien n'est envoyé nulle part.</span>
+        <span class="hint" id="composerHint">⌘/Ctrl + Entrée pour déposer. Tout est analysé ici, dans ton navigateur — rien n'est envoyé nulle part.</span>
+        <label class="ai-toggle" id="aiToggleWrap">
+          <input type="checkbox" id="aiModeToggle">
+          <span>Mode IA</span>
+        </label>
         <button class="btn btn-primary" id="submitBtn" disabled>Déposer sur le tableau</button>
       </div>
     </div>
@@ -57,6 +66,51 @@
     <span id="toastMsg">Pensée supprimée.</span>
     <button id="undoBtn">Annuler</button>
     <div class="toast-bar" id="toastBar"></div>
+  </div>
+
+  <div class="modal-backdrop" id="aiSettingsBackdrop" hidden>
+    <div class="modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+      <div class="modal-head">
+        <h2 id="aiSettingsTitle">Réglages IA</h2>
+        <button class="icon-btn" id="aiSettingsCloseBtn" aria-label="Fermer">✕</button>
+      </div>
+
+      <p class="modal-note">
+        Optionnel. Sans clé, l'app reste 100% locale (aucun appel réseau). Si tu actives le
+        Mode IA et renseignes une clé, chaque pensée déposée est envoyée au fournisseur choisi
+        pour une analyse plus fine — la clé et ce réglage restent uniquement dans ton navigateur.
+      </p>
+
+      <div class="field">
+        <label for="aiProviderSelect">Fournisseur</label>
+        <select id="aiProviderSelect">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">Compatible OpenAI</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="aiModelInput">Modèle</label>
+        <input type="text" id="aiModelInput" placeholder="claude-haiku-4-5-20251001">
+      </div>
+
+      <div class="field" id="aiBaseUrlField" hidden>
+        <label for="aiBaseUrlInput">URL de l'API</label>
+        <input type="text" id="aiBaseUrlInput" placeholder="https://api.openai.com/v1/chat/completions">
+      </div>
+
+      <div class="field">
+        <label for="aiKeyInput">Clé API</label>
+        <input type="password" id="aiKeyInput" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      </div>
+
+      <p class="modal-error" id="aiSettingsError" hidden></p>
+
+      <div class="modal-foot">
+        <button class="btn-text danger" id="aiKeyClearBtn">Effacer la clé</button>
+        <button class="btn btn-primary" id="aiSettingsSaveBtn">Enregistrer</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
