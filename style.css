@@ -146,6 +146,11 @@ body {
 }
 
 header.top { margin-bottom: 36px; }
+.top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ai-settings-btn {
+  font-size: 17px; border: 1px solid var(--border); background: var(--surface);
+  box-shadow: var(--shadow); flex-shrink: 0; margin-top: 2px;
+}
 h1 {
   font-family: var(--font-serif);
   font-weight: 600;
@@ -184,7 +189,12 @@ h1 {
   padding-top: 10px; border-top: 1px solid var(--border); margin-top: 8px;
   flex-wrap: wrap;
 }
-.hint { font-size: 12.5px; color: var(--ink-faint); }
+.hint { font-size: 12.5px; color: var(--ink-faint); flex: 1 1 260px; }
+.ai-toggle {
+  display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-soft);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.ai-toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 .btn {
   font-family: var(--font-sans); font-size: 14.5px; font-weight: 600;
   border: none; border-radius: 12px; cursor: pointer;
@@ -333,3 +343,66 @@ footer.app-foot button:hover { color: var(--danger); }
   animation: shrink 5s linear forwards;
 }
 @keyframes shrink { from { width: 100%; } to { width: 0%; } }
+
+/* ---------- AI badge + pending state on cards ---------- */
+.ai-badge {
+  align-self: flex-start; font-size: 10px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--accent); text-transform: uppercase;
+}
+.card.ai-pending { opacity: 0.6; }
+.card.ai-pending .reformulation::after {
+  content: " …"; color: var(--ink-faint);
+}
+.card-error {
+  font-size: 12px; color: var(--danger);
+  background: rgba(193,68,94,0.1); border-radius: 8px; padding: 6px 9px;
+}
+
+/* ---------- AI settings modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(20,19,31,0.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lift);
+  padding: 22px 24px 20px;
+  width: 100%; max-width: 420px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.modal-head h2 {
+  font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin: 0;
+}
+.modal-note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 18px; }
+
+.field { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.field input, .field select {
+  font-family: var(--font-sans); font-size: 14px; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 11px; outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+
+.modal-error {
+  font-size: 12.5px; color: var(--danger);
+  background: rgba(193,68,94,0.1); border-radius: 8px; padding: 8px 10px;
+  margin: 0 0 14px;
+}
+.modal-error[hidden] { display: none; }
+
+.modal-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.btn-text {
+  background: none; border: none; cursor: pointer; font-size: 12.5px;
+  color: var(--ink-faint); text-decoration: underline; padding: 0;
+}
+.btn-text.danger:hover { color: var(--danger); }

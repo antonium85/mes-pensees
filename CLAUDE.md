@@ -14,18 +14,64 @@ This file is for whoever (human or Claude) comes back to extend **Mes pensées**
 - `app.js` — one IIFE, no build step, no dependencies. Roughly top to bottom:
   1. `MECHANISMS` / `STYLES` / `ACTION_RULES` — the content data (see below).
   2. `normalize` / `detectMechanism` / `detectAction` / `reformulate` / `analyzeThought` —
-     the analysis pipeline.
+     the local heuristic analysis pipeline.
   3. `splitThoughts` — turns one textarea submission into 1+ thought fragments.
   4. State (`load`/`save`, backed by `localStorage`) and rendering (`renderBoard`,
      `buildCardEl`).
   5. Delete/undo (`deleteCard`, `showToast`, 5s `setTimeout`).
-  6. Composer wiring.
-  7. Drag-and-drop, implemented with raw Pointer Events (not HTML5 DnD) so it works with both
+  6. **AI mode** (`loadAiSettings`/`saveAiSettings`, `analyzeThoughtAI`, `callAnthropic`/
+     `callOpenAiCompatible`, `swatchForLabel`) — see below.
+  7. Composer wiring + AI settings modal wiring.
+  8. Drag-and-drop, implemented with raw Pointer Events (not HTML5 DnD) so it works with both
      mouse and touch.
 - `pensee-metacognition/SKILL.md` — the original live-Claude skill. This is the **source of
   truth for voice and judgment calls** (what counts as an "Action", how blunt vs. gentle a
-  reformulation should be, the Relâche-is-default bias). When in doubt about whether a change
-  is in keeping with the app's intent, check here first.
+  reformulation should be, the Relâche-is-default bias) for *both* the local heuristic engine
+  and the AI-mode prompt. When in doubt about whether a change is in keeping with the app's
+  intent, check here first.
+
+## AI mode
+
+The app has two analysis engines side by side:
+
+- **Local (default)** — the existing keyword-matching pipeline described above. Zero network
+  calls, always available, always the first thing computed for a new card so the UI never
+  blocks.
+- **AI mode (opt-in)** — when the user turns on "Mode IA" (header toggle) and has saved an API
+  key in the settings modal (⚙︎ button), `addThought` still creates the card from the local
+  result immediately (marked `aiPending: true`, dimmed via `.ai-pending`), then fires
+  `analyzeThoughtAI()` in the background and patches the card in place via `applyAiResult` /
+  `applyAiFailure` when the network call settles.
+
+Key design points, in case you're extending this:
+
+- **Two providers, one prompt.** `buildAiPrompt()` builds a single prompt (translated straight
+  from `pensee-metacognition/SKILL.md`'s steps 1–4: free-form mechanism label kept consistent
+  with labels already on the board, varied light/amused reformulation, Relâche-by-default
+  classification) and asks for strict JSON back
+  (`{label, reformulation, column, actionText}`). `callAnthropic` hits the Messages API
+  directly from the browser (`anthropic-dangerous-direct-browser-access: true` header is
+  required for this — there is no backend proxy); `callOpenAiCompatible` hits any
+  `chat/completions`-shaped endpoint with `response_format: json_object`. Both funnel through
+  `extractJson()`, which just grabs the outermost `{...}` — robust to a model that adds stray
+  prose around the JSON despite instructions.
+- **Free-form labels, capped swatch pool.** Unlike the local engine's fixed 11-entry
+  `MECHANISMS` list, the AI is explicitly allowed to invent a new label (mirrors the skill's
+  Trello-label behavior). `swatchForLabel()` gives a brand-new label the next unused swatch
+  index (0–10, built from `MECHANISMS` + labels already seen on cards) and reuses it for any
+  later card with the exact same label string; once all 11 are taken it starts reusing them.
+  `labelSwatchMap` is a lazy cache — reset it (`labelSwatchMap = null`) if you mutate labels or
+  cards out from under it (see the settings-save handler for an example).
+- **Fail silently into the local result.** If the network call throws for any reason (bad key,
+  offline, malformed JSON, wrong shape), `applyAiFailure` just clears `aiPending` and sets
+  `aiError: true` — the card keeps whatever the local engine already produced, plus a small
+  inline notice (`.card-error`). Nothing ever blocks on the network call or throws past
+  `addThought`.
+- **Storage separation.** AI settings (`enabled`, `provider`, `model`, `baseUrl`, `apiKey`) live
+  in their own `localStorage` key, `mes-pensees.ai-settings.v1` — deliberately *not* merged into
+  the board's `mes-pensees.board.v1`, so clearing/exporting the board never touches the key, and
+  vice versa. The key never leaves the browser except in the direct `fetch()` call to whichever
+  provider the user picked.
 
 ## Adding or adjusting a mechanism (label)
 
@@ -72,6 +118,16 @@ for this.
    - Dark mode (`prefers-color-scheme: dark` or the page's own `data-theme` attribute) has
      legible contrast and correct tints for both columns.
    - Drag-and-drop moves a card between columns and persists after reload.
+   - **AI mode**: toggling "Mode IA" on without a saved key opens the settings modal instead of
+     enabling it. Saving a key enables the toggle and persists to `mes-pensees.ai-settings.v1`
+     (check this key is separate from `mes-pensees.board.v1` in devtools). Submitting a thought
+     with AI mode on shows the card immediately in `.ai-pending` state (dimmed, local result),
+     then updates in place once the call resolves — test both the success path (card gets
+     `.ai-badge`, label/reformulation/column change) and the failure path (bad/fake key → card
+     keeps the local result and shows `.card-error`, no console-breaking exception). There's no
+     live browser available in the assistant's sandbox for this project's automated checks —
+     the jsdom-based script used during development (stubbing `window.fetch`) is a reasonable
+     template if you want a repeatable regression check without burning real API calls.
 - If testing via an automated browser tool, prefer clicking through element refs (from an
      accessibility-tree read) over raw pixel coordinates — viewport/screenshot scaling in some
      tool setups is inconsistent across calls, which makes raw-coordinate clicks land in the
